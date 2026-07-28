@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="description" content="Milyen adatot kezel az Urban Quest, hol tárolja, és hogyan törölheted. Követés és hirdetés nélkül.">
+<title>Adatvédelmi tájékoztató – Urban Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="uq-auth.css?v=6">
+<link rel="stylesheet" href="szoveges-oldal.css?v=1">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="i-globe"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></g>
+    <g id="i-user-circle"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="2.6"/><path d="M6.5 18.4a6 6 0 0 1 11 0"/></g>
+    <g id="i-menu"><path d="M4 7h16M4 12h16M4 17h16"/></g>
+    <g id="i-chevron-down"><path d="m6 9 6 6 6-6"/></g>
+    <g id="i-chevron-right"><path d="m9 6 6 6-6 6"/></g>
+    <g id="i-trophy"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5.5A1.5 1.5 0 0 0 4 7c0 2.2 1.8 4 4 4"/><path d="M16 5.5h2.5A1.5 1.5 0 0 1 20 7c0 2.2-1.8 4-4 4"/><path d="M12 13v3"/><path d="M9 20h6"/><path d="M10 16h4l.5 4h-5z"/></g>
+    <g id="i-crown"><path d="M4 18h16"/><path d="M4.5 17 3 8l5 4 4-6.5L16 12l5-4-1.5 9z"/></g>
+    <g id="i-clock"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></g>
+    <g id="i-pin"><path d="M12 21s6.5-5.6 6.5-10.3A6.5 6.5 0 0 0 5.5 10.7C5.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></g>
+    <g id="i-users"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1"/><path d="M16.5 5.4a3 3 0 0 1 0 5.2"/><path d="M17.5 15.2A4 4 0 0 1 21 19v1"/></g>
+    <g id="i-refresh"><path d="M20 11.5A8 8 0 0 0 6.3 6.3L4 8.5"/><path d="M4 4.5v4h4"/><path d="M4 12.5a8 8 0 0 0 13.7 5.2l2.3-2.2"/><path d="M20 19.5v-4h-4"/></g>
+    <g id="i-chart"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 20v-5"/><path d="M12.5 20v-9"/><path d="M17 20v-6"/></g>
+    <g id="i-calendar"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/></g>
+    <g id="i-target"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></g>
+    <g id="i-mountain"><path d="M3 19h18L14.5 7l-3.5 6-2.2-3.4z"/><path d="m11 13 1.6-2.6"/></g>
+    <g id="i-shield"><path d="M12 3.2 5 6v5c0 4.2 2.9 8 7 9.8 4.1-1.8 7-5.6 7-9.8V6z"/><path d="m9.2 11.8 2 2 3.6-3.8"/></g>
+    <g id="i-flag"><path d="M5 21V4"/><path d="M5 4.5h12l-2.2 4 2.2 4H5"/></g>
+    <g id="i-map"><path d="M9 5.5 3.5 8v11l5.5-2.5 6 2.5 5.5-2.5V6l-5.5 2.5z"/><path d="M9 5.5v11M15 8v11"/></g>
+    <g id="i-check-c"><circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.2 2.4 2.4 4.8-5"/></g>
+    <g id="i-city"><path d="M3 21h18"/><path d="M5 21V8l6-3v16"/><path d="M11 21V9l8 3v9"/><path d="M8 11h.01M8 14h.01M8 17h.01M15 14h.01M15 17h.01"/></g>
+    <g id="i-bolt"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></g>
+  </defs>
+  <symbol id="i-facebook" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6c-.29-.04-1.27-.12-2.41-.12-2.39 0-4.02 1.46-4.02 4.13V9.9H7.5V13h2.77v8z"/></symbol>
+  <symbol id="f-hu" viewBox="0 0 18 12"><rect width="18" height="4" fill="#cd2a3e"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#436f4d"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="29.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="32" cy="32" r="24.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+    <g stroke="currentColor" stroke-width="1.6" opacity=".75"><path d="M32 2.5v5M32 56.5v5M2.5 32h5M56.5 32h5"/><path d="m11.1 11.1 3.5 3.5M49.4 49.4l3.5 3.5M52.9 11.1l-3.5 3.5M14.6 49.4l-3.5 3.5" opacity=".6"/></g>
+    <path d="M32 7 36 28 57 32 36 36 32 57 28 36 7 32 28 28z" fill="currentColor"/>
+    <path d="M32 32 44.5 19.5 38.5 38.5 19.5 44.5z" fill="currentColor" opacity=".38"/>
+    <circle cx="32" cy="32" r="3.4" fill="#0a0d0a"/><circle cx="32" cy="32" r="1.7" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<!-- ===================== FEJLÉC ===================== -->
+<header class="site-header is-stuck" id="siteHeader">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="Urban Quest főoldal">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg>
+      <span class="brand-text">
+        <span class="brand-name">URBAN <span class="brand-name-alt">QUEST</span></span>
+        <span class="brand-tagline">KALANDOK. KÜLDETÉSEK. ÉLMÉNYEK.</span>
+      </span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="Fő navigáció">
+      <a href="index.html#kuldetesek">Küldetések</a>
+      <a href="index.html#hogyan">Hogyan működik?</a>
+      <a href="index.html#arak">Árak</a>
+      <a href="ranglista.html">Ranglista</a>
+      <a href="index.html#rolunk">Rólunk</a>
+      <a href="index.html#kapcsolat">Kapcsolat</a>
+      <a href="bejelentkezes.html" class="nav-mobile-only">Belépés</a>
+      <a href="regisztracio.html" class="nav-mobile-only nav-mobile-cta">Regisztráció</a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang" id="langPicker">
+        <button class="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span class="lang-current">HU</span>
+          <svg class="ico ico-xs chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox">
+          <li><button type="button" role="option" aria-selected="true" data-lang="HU">HU</button></li>
+          <li><button type="button" role="option" aria-selected="false" data-lang="EN">EN</button></li>
+          <li><button type="button" role="option" aria-selected="false" data-lang="DE">DE</button></li>
+        </ul>
+      </div>
+      <a class="login" href="bejelentkezes.html"><svg class="ico" aria-hidden="true"><use href="#i-user-circle"/></svg><span>Belépés</span></a>
+      <a class="btn btn-lime" href="regisztracio.html">Regisztráció</a>
+    </div>
+    <button class="burger" id="burger" type="button" aria-label="Menü" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main class="szoveg-lap">
+  <h1>Adatvédelmi tájékoztató</h1>
+  <p class="szoveg-bevezeto">
+    Ez a tájékoztató azt írja le, hogy az Urban Quest ténylegesen milyen adatot kezel,
+    hol tárolja, és mit tudsz vele kezdeni. Konkrétan, a rendszer tényleges működése
+    alapján — nem általánosságban.
+  </p>
+  <p class="szoveg-datum">Hatályos: 2026. július 28.</p>
+
+  <h2>A rövid válasz</h2>
+  <div class="szoveg-kiemelt">
+    <p><strong>Nem hirdetünk, és nem adunk át adatot harmadik félnek.</strong> Nincs
+       hirdetési azonosító, és nincs külső követőkód az oldalon — se Google Analytics,
+       se közösségi képpont.</p>
+    <p>Két dolgot tárolunk: amitől a játék működik (belépés, csapat, pontszám), és egy
+       <strong>saját, egyszerű látogatottsági mérést</strong>, hogy lássuk, mely oldalak
+       hasznosak. Ez utóbbi a mi kiszolgálónkon marad.</p>
+  </div>
+
+  <h3>Ha nem szeretnéd, hogy mérjünk</h3>
+  <p>A böngésződ „Do Not Track" beállítását tiszteletben tartjuk: ha bekapcsolod, a
+     látogatottsági mérés nálad egyáltalán nem indul el. A játék ettől változatlanul
+     működik.</p>
+  <p>Regisztráció nélkül is játszhatsz. Ilyenkor semmilyen fiókadatot nem kezelünk, és
+     a végigjátszás nem kerül a kiszolgálóra.</p>
+
+  <h2>Mit tárolunk, és miért</h2>
+  <div class="szoveg-tabla-keret">
+    <table class="szoveg-tabla">
+      <thead>
+        <tr><th>Adat</th><th>Miért</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>E-mail-cím, jelszó</td>
+          <td>A belépéshez. A jelszót nem látjuk: a hitelesítést a Supabase kezeli,
+              titkosított formában tárolva.</td>
+        </tr>
+        <tr>
+          <td>Megjelenítendő név, profilkép</td>
+          <td>Ez látszik a ranglistán és a csapattársaid előtt. Te adod meg, és bármikor
+              módosíthatod.</td>
+        </tr>
+        <tr>
+          <td>Játékmenet-események</td>
+          <td>Melyik állomásra értetek, mit válaszoltatok, kértetek-e tippet, mennyi idő
+              telt el. Ebből számolja a kiszolgáló a pontszámot — enélkül nem lenne
+              tisztességes a ranglista.</td>
+        </tr>
+        <tr>
+          <td>Csapattagság</td>
+          <td>Hogy a csapat tagjai ugyanazt a menetet lássák.</td>
+        </tr>
+        <tr>
+          <td>Kedvencek</td>
+          <td>Hogy a megjelölt küldetéseid a másik eszközödön is megmaradjanak.</td>
+        </tr>
+        <tr>
+          <td>Látogatottsági mérés</td>
+          <td>Melyik oldalt nyitották meg, mikor, és néhány lényeges lépés (belépés,
+              küldetés megnyitása, játék indítása). Ebből látjuk, mi hasznos és mi nem.
+              Nem tároljuk hozzá az IP-címet, a pontos helyzetet és a beírt válaszaidat.
+              Bejelentkezve az esemény a fiókodhoz kötődik, kijelentkezve csak a
+              véletlen eszköz-azonosítóhoz.</td>
+        </tr>
+        <tr>
+          <td>Eszköz-azonosító és böngésző-azonosító szöveg</td>
+          <td>Egy véletlen azonosító és a böngésző neve. Ahhoz kell, hogy a több eszközről
+              beérkező válaszokat a rendszer meg tudja különböztetni. Nem alkalmas
+              személy azonosítására.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Hol tároljuk</h2>
+  <p>Az adatok a <strong>Supabase</strong> (PostgreSQL) szolgáltatásában, az
+     <strong>Európai Unión belül, írországi kiszolgálókon</strong> vannak. Maga a weboldal
+     statikus fájlokból áll, és a GitHub Pages szolgálja ki.</p>
+
+  <h2>Mi tárolódik a böngésződben</h2>
+  <p>Az oldal <strong>nem használ követő sütiket</strong>. A böngésző saját tárolójában
+     (localStorage) a következők élnek:</p>
+  <ul>
+    <li>a belépési munkameneted, hogy ne kelljen minden megnyitáskor újra bejelentkezned;</li>
+    <li>a még el nem küldött válaszaid, amíg a hálózat vissza nem tér — enélkül egy pillanatnyi
+        kimaradás elvinné a megoldásaitokat;</li>
+    <li>a kedvenceid és a futó küldetésed állapota.</li>
+  </ul>
+  <p>Ezeket a böngésződ adattörlésével bármikor eltávolíthatod.</p>
+
+  <h2>Amit harmadik fél lát</h2>
+  <p>Két külső szolgáltatást hívunk meg, és ezek — mint minden internetes kérésnél —
+     látják a látogató IP-címét:</p>
+  <ul>
+    <li><strong>Google Fonts</strong> — a betűtípusok betöltéséhez, minden oldalon;</li>
+    <li><strong>OpenStreetMap</strong> — a térképszelvényekhez, kizárólag a
+        <a href="terkep.html">Térkép</a> oldalon.</li>
+  </ul>
+  <p>Egyik sem kap tőlünk fiókadatot vagy játékadatot.</p>
+
+  <h2>Meddig őrizzük</h2>
+  <p>A fiókodhoz kötött adatokat addig, amíg a fiók létezik. A fiók törlésével a hozzá
+     tartozó profil, kedvencek és menetek is törlődnek.</p>
+
+  <h2>A te jogaid</h2>
+  <ul>
+    <li><strong>Hozzáférés és helyesbítés:</strong> a Fiókom oldalon látod és módosíthatod
+        a profilodat.</li>
+    <li><strong>Törlés:</strong> a fiókodat a Fiókom oldalon magad törölheted, kérelem nélkül.</li>
+    <li><strong>Kérdés, panasz:</strong> írj az
+        <a href="mailto:info@urbanquest.hu">info@urbanquest.hu</a> címre.</li>
+  </ul>
+
+  <h2>Gyerekek</h2>
+  <p>A küldetések 12 éves kortól ajánlottak. Fiókot 16 év alatt csak szülői hozzájárulással
+     javaslunk létrehozni.</p>
+
+  <h2>Ha változik</h2>
+  <p>Ha a kezelt adatok köre változik, ezt a tájékoztatót frissítjük, és a fenti hatályossági
+     dátumot is átírjuk.</p>
+</main>
+
+<script src="uq-api.js?v=6"></script>
+<script src="uq-track.js?v=1"></script>
+  <script src="uq-auth.js?v=7"></script>
+<script src="uq-lablec.js?v=1"></script>
+<script src="uq-tabbar.js?v=1"></script>
+</body>
+</html>

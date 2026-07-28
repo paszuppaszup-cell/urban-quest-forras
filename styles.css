@@ -131,7 +131,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ico-xs { width: 14px; height: 14px; }
 
 /* kitöltött ikonok (közösségi média) ne kapjanak vonalat */
-.social-row .ico { stroke: none; fill: currentColor; }
 
 .flag {
   width: 17px; height: 12px;
@@ -549,6 +548,31 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    ========================================================= */
 .carousel { position: relative; }
 
+/* --- kategória-sorok ---
+   A főoldal küldetései kategóriánként egy-egy sorban állnak, és oldalra
+   húzhatók. Korábban egyetlen sáv volt az összes küldetéssel, telefonon
+   pedig az is függőlegesre fordult, tehát a kártyák egymás alatt sorakoztak. */
+.quest-rows { display: flex; flex-direction: column; gap: 34px; }
+.quest-row[hidden] { display: none; }
+.quest-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.quest-row-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -.01em;
+  margin: 0;
+}
+.quest-row-count {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .carousel-track {
   display: flex;
   gap: 16px;
@@ -580,7 +604,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: flex;
   flex-direction: column;
   background: var(--bg-card);
-  border: 1px solid var(--line);
+  /* A keret is felveszi a küldetés színének egy leheletét. A :hover szabály
+     ennél erősebb keretet ad, és a kaszkádban KÉSŐBB áll, tehát továbbra is
+     az nyer rámutatáskor. */
+  border: 1px solid color-mix(in srgb, rgb(var(--lime-rgb)) 22%, var(--line));
   border-radius: 18px;
   overflow: hidden;
   cursor: pointer;
@@ -661,6 +688,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   flex-direction: column;
   flex: 1;
   padding: 16px 17px 18px;
+  /* A KÜLDETÉS SAJÁT SZÍNE adja a hátteret, nem egy közös lapos érték.
+     A --lime-rgb kártyánként felülírt token (data.js: a borítóképből
+     számolt theme_accent), ezért minden kártya a saját világát viseli:
+     a nyomozós hűvös kék, a történelmi aranyló derengést kap.
+
+     Miért a testen és nem a kártyán? A kártya tetején a borítókép ül, ami
+     kitakarná a színátmenetet — a derengés így pontosan a kép ALATT indul,
+     ahol látszik is. A kártya háttere (--bg-card) marad alatta alapnak. */
+  background:
+    radial-gradient(115% 70% at 50% 0%, rgb(var(--lime-rgb) / .13), transparent 72%),
+    linear-gradient(180deg, transparent 55%, rgb(var(--lime-rgb) / .05));
 }
 
 .quest-title {
@@ -732,8 +770,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   gap: 8px;
   padding: 7px 10px;
   border-radius: 8px;
-  background: rgb(255 255 255 / .03);
-  border: 1px solid var(--line-soft);
+  /* Az adatdobozok is a küldetés színét viszik, halványan — enélkül semleges
+     szürke foltokként ülnének a színezett háttéren. */
+  background: rgb(var(--lime-rgb) / .06);
+  border: 1px solid color-mix(in srgb, rgb(var(--lime-rgb)) 18%, var(--line-soft));
   font-size: 11.5px;
   font-weight: 500;
   color: var(--text);
@@ -796,78 +836,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: var(--muted);
   font-size: 14px;
 }
-
-/* =========================================================
-   AJÁNDÉKUTALVÁNY SÁV
-   ========================================================= */
-.gift-banner {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 22px;
-  padding: 13px 22px;
-  border: 1px solid rgb(var(--lime-rgb) / .55);
-  border-radius: var(--r);
-  background:
-    radial-gradient(120% 180% at 0% 50%, rgb(var(--lime-rgb) / .10) 0%, rgb(var(--lime-rgb) / 0) 55%),
-    linear-gradient(100deg, #131c0d 0%, #101609 55%, #0d1109 100%);
-}
-
-.gift-icon {
-  display: grid;
-  place-items: center;
-  width: 56px; height: 56px;
-  color: var(--lime);
-}
-.gift-icon svg {
-  width: 100%; height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.gift-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.gift-title {
-  font-size: clamp(16px, 1.35vw, 19px);
-  font-weight: 900;
-  text-transform: uppercase;
-  color: #fff;
-  line-height: 1.1;
-}
-.gift-sub { font-size: 12px; color: var(--text-2); }
-.gift-copy .btn { margin-top: 7px; height: 30px; }
-
-.gift-perks {
-  display: flex;
-  align-items: center;
-  gap: 0;
-}
-.gift-perks li {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 4px 26px;
-  position: relative;
-}
-.gift-perks li + li::before {
-  content: "";
-  position: absolute;
-  left: 0; top: 2px; bottom: 2px;
-  width: 1px;
-  background: rgb(var(--lime-rgb) / .22);
-}
-.gift-perks .ico { width: 26px; height: 26px; color: var(--lime); stroke-width: 1.3; }
-.gift-perks div { display: flex; flex-direction: column; gap: 2px; }
-.gift-perks strong {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: #fff;
-}
-.gift-perks span { font-size: 11px; color: var(--muted); line-height: 1.35; }
 
 /* =========================================================
    MIÉRT VÁLASSZ MINKET
@@ -941,15 +909,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .footer-top {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1.5fr 1.4fr 1.2fr;
+  grid-template-columns: 1.5fr 1fr 1.5fr 1.4fr;
   gap: 30px;
   padding: 26px 0 22px;
 }
 
 .footer-brand { align-self: flex-start; }
 
-.footer-col h3,
-.footer-social h3 {
+.footer-col h3 {
   margin-bottom: 11px;
   font-family: var(--font-body);
   font-size: 11px;
@@ -966,23 +933,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .footer-contact li { display: flex; align-items: center; gap: 9px; }
 .footer-contact .ico { color: var(--lime); }
 
-.social-row { display: flex; gap: 9px; }
-.social-row a {
-  display: grid;
-  place-items: center;
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  background: #171c14;
-  border: 1px solid var(--line);
-  color: var(--text-2);
-  transition: background-color .18s, color .18s, border-color .18s, transform .18s;
-}
-.social-row a:hover {
-  background: var(--lime);
-  border-color: var(--lime);
-  color: #0a0d0a;
-  transform: translateY(-2px);
-}
 
 .footer-bottom {
   display: flex;
@@ -1019,10 +969,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 @media (max-width: 1080px) {
   .why-grid { grid-template-columns: repeat(3, 1fr); gap: 24px 22px; }
-  .gift-banner { grid-template-columns: auto 1fr; }
-  .gift-perks { grid-column: 1 / -1; justify-content: space-between; flex-wrap: wrap; }
-  .gift-perks li { padding-inline: 0 22px; }
-  .gift-perks li + li::before { display: none; }
   .footer-top { grid-template-columns: 1fr 1fr 1fr; }
 }
 
@@ -1077,9 +1023,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .filter-field + .filter-field { border-top: 1px solid var(--line-soft); }
 
   .why-grid { grid-template-columns: 1fr 1fr; }
-  .gift-banner { grid-template-columns: 1fr; text-align: left; }
-  .gift-perks { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .gift-perks li { padding: 0; }
 
   .footer-top { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
@@ -1515,8 +1458,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   gap: 10px;
   padding: 15px 15px;
   border-radius: 12px;
-  background: rgb(255 255 255 / .04);
-  border: 1px solid var(--line-soft);
+  /* Az adatdobozok is a küldetés SAJÁT színét viszik, halványan — semleges
+     fehér foltokként ülnének a színezett háttéren. Ez a szabály erősebb a
+     fenti .quest-stat-nál, tehát a tényleges megjelenést ez dönti el. */
+  background: rgb(var(--lime-rgb) / .06);
+  border: 1px solid color-mix(in srgb, rgb(var(--lime-rgb)) 18%, var(--line-soft));
   font-size: 12.5px;
   font-weight: 600;
   color: #fff;
@@ -1550,28 +1496,48 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .mobile-tabbar { display: none; }
 
 @media (max-width: 760px) {
-  /* --- kártyák: egymás alatt, vízszintes elrendezés (nem karuszel) --- */
+  /* --- kártyák: kategóriánként OLDALRA HÚZHATÓ sor ---
+     Korábban itt függőlegesre fordult a sáv (flex-direction: column), tehát
+     telefonon a küldetések egymás alatt sorakoztak. Most a sor vízszintes
+     marad, és ujjal húzható; a kategória-fejléc adja a tájékozódást. */
   .quests .carousel-track {
-    flex-direction: column;
-    overflow: visible;
-    gap: 13px;
-    scroll-snap-type: none;
+    gap: 12px;
+    scroll-snap-type: x mandatory;
+    /* A sor a konténeren TÚL fut, hogy a kártya a képernyő széléig érjen,
+       de az első kártya mégis a tartalom vonalában kezdődjön. */
+    margin: 0 calc(var(--gutter, 18px) * -1);
+    padding: 0 var(--gutter, 18px) 4px;
+    scroll-padding-left: var(--gutter, 18px);
   }
-  /* Rács-módban is EGY, teljes szélességű oszlop: a 320 px-es felső korlát
-     asztalon jó arányt ad, telefonon viszont 68 px-nyi üres sávot hagyna a
-     kártya mellett. */
-  .quests .carousel-track.is-grid { grid-template-columns: 1fr; }
+  /* Rács-módban (egyetlen kártya) nincs mit húzni: teljes szélességű oszlop. */
+  .quests .carousel-track.is-grid {
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: 0 0 4px;
+  }
   .quests .carousel-nav { display: none; }
+
+  .quest-rows { gap: 26px; }
+  .quest-row-head { margin-bottom: 10px; }
+  .quest-row-title { font-size: 17px; }
 
   /* Telefonon UGYANAZ a felépítés, mint asztalon: borító felül, alatta a
      szöveg és a kétoszlopos adatrács. Korábban itt vízszintesre fordult a
      kártya (kép balra, szöveg jobbra ~60%-on), és abban a keskeny oszlopban
      az adatrács menthetetlenül összecsúszott. */
   .quest-card {
-    flex: none;
-    width: 100%;
+    /* 84vw: a KÖVETKEZŐ kártya széle kilátszik. Ez a jelzés mondja meg a
+       játékosnak, hogy a sor húzható — teljes szélességnél (100%) semmi nem
+       árulná el, hogy jobbra van még valami. */
+    flex: 0 0 84vw;
+    width: auto;
+    max-width: 360px;
     flex-direction: column;
+    scroll-snap-align: start;
   }
+  /* Rács-módban (egyetlen kártya a kategóriában) nincs mit húzni: a kártya
+     kitölti a sort, nem hagy félrevezető üres sávot maga mellett. */
+  .quests .carousel-track.is-grid .quest-card { flex: initial; width: auto; max-width: none; }
   .quest-card .quest-body { padding: 16px 16px 18px; }
   .quest-card .quest-title { font-size: 19px; }
   .quest-card .quest-tagline { font-size: 12.5px; }
