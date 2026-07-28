@@ -318,13 +318,68 @@
   .rc-stat { flex: 1 1 40%; }
 }
 @media (max-width: 620px) {
-  .podium { grid-template-columns: 1fr; }
+  /* --- DOBOGÓ: HÁROM HASÁB telefonon is ---
+     Egy oszlopba tördelve három álló kártya lett belőle, ami 550 px-nyi
+     képernyőt vitt el, és közben a dobogó jelentése is elveszett: a magasság
+     az, ami a rangsort mutatja. Kicsinyítve viszont elfér három hasábban —
+     a győztes középen, megemelve, koronával, ahogy egy valódi dobogón.
+     A DOM-sorrend (2–1–3) épp ezt adja, tehát átrendezni nem kell. */
+  .podium {
+    grid-template-columns: 1fr 1.16fr 1fr;
+    gap: 7px;
+    align-items: end;
+    margin-top: 26px;          /* a korona és a medál fölé kilóg a kártyáknak */
+  }
+  .pod { padding: 20px 5px 9px; gap: 2px; border-radius: 11px; }
+  .pod-1 { padding-top: 26px; }
+
+  .pod-medal { width: 30px; height: 30px; top: -15px; font-size: 13px; }
+  .pod-1 .pod-medal { width: 38px; height: 38px; top: -19px; font-size: 16px; }
+  .pod-crown { top: -35px; }
+  .pod-crown .ico { width: 18px; height: 18px; }
+
+  .pod-logo { width: 36px; height: 36px; border-radius: 10px; }
+  .pod-1 .pod-logo { width: 44px; height: 44px; }
+  .pod-logo .ico { width: 20px; height: 20px; }
+  .pod-1 .pod-logo .ico { width: 25px; height: 25px; }
+
+  /* A hosszú csapatnév három ponttal végződik, nem tördeli szét a hasábot. */
+  .pod-name { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pod-1 .pod-name { font-size: 12.5px; }
+  .pod-pts { font-size: 17px; }
+  .pod-1 .pod-pts { font-size: 22px; }
+  .pod-pts small { font-size: 9px; margin-left: 2px; }
+  /* Három hasábban a város már nem fér ki — az idő marad, az a verseny tétje. */
+  .pod-meta { font-size: 9px; gap: 0; }
+  .pod-meta span:last-child { display: none; }
+
   .rank-side { grid-template-columns: 1fr; }
   .rank-filter { flex-wrap: wrap; }
   .rank-filter .rf { flex: 1 1 45%; }
   .rank-filter .rf + .rf::before { display: none; }
-  .rank-row { grid-template-columns: 44px 1.4fr 76px; }
-  .rr-track, .rank-head span:nth-child(3), .rank-head span:nth-child(5) { display: none; }
+
+  /* --- TÁBLÁZAT: NÉGY hasáb, mert négy cella marad látható ---
+     Eddig három hasáb volt (44px 1.4fr 76px), miközben a sorból négy cella
+     látszott (helyezés, csapat, pont, idő) — a negyedik ezért új sorba tört,
+     és a fejléc feliratai sem a saját oszlopuk fölött álltak. A fejlécből
+     csak a „Teljesített pálya" tűnik el, mert csak a .rr-track van elrejtve. */
+  .rank-row {
+    grid-template-columns: 46px minmax(0, 1fr) 58px 74px;
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .rr-track, .rank-head span:nth-child(3) { display: none; }
+  /* A „Helyezés" felirat 55 px-t kért egy 44 px-es hasábban, tehát levágódott. */
+  .rank-head { font-size: 9px; letter-spacing: 0; }
+  .rr-team, .rr-team-name { min-width: 0; }
+
+  /* --- KÖZÖSSÉGI STATISZTIKÁK ---
+     A hasábok nem tudtak összehúzódni (a flex-elem alapértelmezett
+     min-width: auto miatt), ezért a hosszú feliratok — „Teljesített pálya",
+     „Összes pontszám" — levágódtak a jobb szélen. */
+  .rc-stat { flex: 1 1 42%; min-width: 0; }
+  .rc-stat > div { min-width: 0; }
+  .rc-stat span { white-space: normal; line-height: 1.25; }
 }
 
 /* ---- üres / betöltés / hiba állapot a valós adat mellé ---- */
