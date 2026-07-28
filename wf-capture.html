@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="UTF-8"><title>WF capture</title>
+<style>body{margin:0;background:#000;color:#9ed52b;font-family:monospace}#log{padding:10px;font-size:12px}#frm{position:fixed;right:0;top:0;opacity:.15;pointer-events:none}</style>
+</head><body>
+<div id="log">capture indul…</div>
+<script>
+(function(){
+'use strict';
+const PAGES=[
+ {id:'index',url:'index.html',dev:'d'},{id:'kuldetes',url:'kuldetes.html',dev:'d'},
+ {id:'bejelentkezes',url:'bejelentkezes.html',dev:'d'},{id:'regisztracio',url:'regisztracio.html',dev:'d'},
+ {id:'ranglista',url:'ranglista.html',dev:'d'},{id:'iranyitopult',url:'iranyitopult.html',dev:'d'},
+ {id:'admin',url:'admin.html',dev:'d'},{id:'jatekok',url:'jatekok.html',dev:'d'},
+ {id:'allomasok',url:'allomasok.html',dev:'d'},{id:'feladatok',url:'feladatok.html',dev:'d'},
+ {id:'media',url:'media.html',dev:'d'},{id:'idozitesek',url:'idozitesek.html',dev:'d'},
+ {id:'csapatok',url:'csapatok.html',dev:'d'},{id:'beallitasok',url:'beallitasok.html',dev:'d'},
+ {id:'index_m',url:'index.html',dev:'m'},{id:'kuldetes_m',url:'kuldetes.html',dev:'m'},
+ {id:'bejelentkezes_m',url:'bejelentkezes.html',dev:'m'}
+];
+const FILEMAP={'index.html':'index','kuldetes.html':'kuldetes','bejelentkezes.html':'bejelentkezes',
+ 'regisztracio.html':'regisztracio','ranglista.html':'ranglista','iranyitopult.html':'iranyitopult',
+ 'admin.html':'admin','jatekok.html':'jatekok','allomasok.html':'allomasok','feladatok.html':'feladatok',
+ 'media.html':'media','idozitesek.html':'idozitesek','csapatok.html':'csapatok','beallitasok.html':'beallitasok'};
+const log=document.getElementById('log');
+
+function classify(el, doc){
+  let label=(el.getAttribute('aria-label')||el.textContent||el.getAttribute('placeholder')||'').trim().replace(/\s+/g,' ').slice(0,44);
+  const a = el.tagName==='A'?el:el.closest('a');
+  const href = a?a.getAttribute('href'):null;
+  let target=null, kind='akció';
+  if(el.classList.contains('quest-card')||el.closest('.quest-card')){ target='kuldetes'; kind='nav'; if(!label)label='Küldetés kártya'; }
+  else if(href){
+    const base=href.split('#')[0].split('?')[0];
+    if(FILEMAP[base]){ target=FILEMAP[base]; kind='nav'; }
+    else if(base===''||href.startsWith('#')){ kind='inpage'; }
+    else { kind='external'; }
+  } else if(el.matches('.jtk-row')||el.closest('.jtk-row')){ kind='drawer'; if(!label)label='Sor → fiók'; }
+  else if(el.matches('.ed-station')||el.matches('.ed-node')){ kind='select'; if(!label)label='Állomás'; }
+  else {
+    if(el.closest('[data-dd]')||/közzététel|felhasznál|állapot|profil/i.test(label)) kind='modal';
+    else if(/mentés|előnézet|feltöltés|foglal|közzé|tesztel|törl/i.test(label)) kind='toast';
+    else if(el.tagName==='SELECT'||/szűrő|összes/i.test(label)) kind='filter';
+    else if(/beállít|pálya beállít/i.test(label)) kind='modal';
+  }
+  if(!label){ label = el.tagName==='SELECT'?'legördülő': (el.tagName==='INPUT'?'mező':'gomb'); }
+  return {label,target,kind};
+}
+
+async function run(){
+  const out={};
+  for(let i=0;i<PAGES.length;i++){
+    const p=PAGES[i];
+    const w=p.dev==='m'?390:1280, h=p.dev==='m'?760:820;
+    log.textContent=`(${i+1}/${PAGES.length}) ${p.id} …`;
+    const ifr=document.createElement('iframe');
+    ifr.id='frm'; ifr.setAttribute('scrolling','no');
+    ifr.style.width=w+'px'; ifr.style.height=h+'px'; ifr.style.border='0';
+    document.body.appendChild(ifr);
+    await new Promise(res=>{ let done=false; ifr.onload=()=>{ if(done)return; done=true; setTimeout(res,650); }; ifr.src=p.url; setTimeout(()=>{ if(!done){done=true;res();} },5000); });
+    let items=[];
+    try{
+      const doc=ifr.contentDocument;
+      const els=Array.from(doc.querySelectorAll('a[href], button, select, .quest-card, .jtk-row, .ed-station, .ed-node, [role="button"]'));
+      const seen=new Set();
+      els.forEach(el=>{
+        const r=el.getBoundingClientRect();
+        if(r.width<7||r.height<7) return;
+        if(r.top>h-3||r.left>w-3||r.bottom<3||r.right<3) return;
+        const key=Math.round(r.left)+'|'+Math.round(r.top)+'|'+Math.round(r.width);
+        if(seen.has(key)) return; seen.add(key);
+        const c=classify(el,doc);
+        items.push({x:Math.max(0,Math.round(r.left)),y:Math.max(0,Math.round(r.top)),
+          w:Math.round(Math.min(r.width,w-r.left)),h:Math.round(Math.min(r.height,h-r.top)),
+          label:c.label,target:c.target,kind:c.kind});
+      });
+    }catch(e){ items=[{err:String(e)}]; }
+    out[p.id]={w,h,items};
+    ifr.remove();
+  }
+  window.CAPTURED=out;
+  let total=0; Object.values(out).forEach(o=>total+=o.items.length);
+  log.textContent='CAPTURE DONE — '+Object.keys(out).length+' oldal, '+total+' hotspot';
+  document.title='CAPTURE DONE';
+}
+run();
+})();
+</script>
+</body></html>
