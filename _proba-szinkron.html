@@ -1,0 +1,303 @@
+<meta charset="utf-8">
+<title>Próbapad — szinkron-válasz és holtlevél-tár</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; max-width: 900px; }
+  h1 { font-size: 18px; }
+  .t { padding: 7px 10px; border-left: 3px solid #ccc; margin: 5px 0; }
+  .ok { border-color: #1a9e5c; background: #f2fbf6; }
+  .no { border-color: #d33; background: #fdf3f3; }
+  .m { color: #555; font-size: 12px; }
+  #ossz { font-weight: 700; margin-top: 14px; font-size: 15px; }
+</style>
+<h1>Próbapad — a szinkron-válasz útja és a holtlevél-tár</h1>
+<p class="m">A valódi <code>uq-api.js</code> fut; csak a <code>fetch</code> van kicserélve,
+hogy a szerver válaszát tesztenként vezérelni lehessen.</p>
+<div id="ki"></div>
+<div id="ossz"></div>
+
+<script>
+/* ---- 1) bejelentkezett munkamenet, MÉG az uq-api.js betöltése előtt ---- */
+var UID = '11111111-1111-4111-8111-111111111111';
+localStorage.clear();
+localStorage.setItem('uq_session_v1', JSON.stringify({
+  access_token: 'proba-token',
+  refresh_token: 'proba-refresh',
+  expires_at: Math.floor(Date.now() / 1000) + 3600,
+  user: { id: UID, email: 'proba@pelda.hu' }
+}));
+
+/* ---- 2) hálózat-utánzat ---- */
+var HALO = { valasz: null, hivasok: [] };
+
+window.fetch = function (url, opts) {
+  opts = opts || {};
+  HALO.hivasok.push({
+    url: String(url),
+    method: opts.method || 'GET',
+    headers: Object.assign({}, opts.headers || {}),
+    body: opts.body ? JSON.parse(opts.body) : null
+  });
+  var v = HALO.valasz || { status: 200, body: {} };
+  if (v.dobj) return Promise.reject(new TypeError('Failed to fetch'));
+  return Promise.resolve({
+    ok: v.status >= 200 && v.status < 300,
+    status: v.status,
+    text: function () { return Promise.resolve(JSON.stringify(v.body)); }
+  });
+};
+
+/* ---- 3) a valódi modul ---- */
+var kesz = new Promise(function (res) {
+  var s = document.createElement('script');
+  s.src = 'uq-api.js?proba=' + Date.now();
+  s.onload = res;
+  document.head.appendChild(s);
+});
+</script>
+
+<script>
+(function () {
+  var eredmeny = [];
+
+  function jelent(nev, ok, reszlet) {
+    eredmeny.push({ nev: nev, ok: ok });
+    var d = document.createElement('div');
+    d.className = 't ' + (ok ? 'ok' : 'no');
+    d.innerHTML = '<strong>' + (ok ? '✓' : '✗') + ' ' + nev + '</strong>' +
+                  (reszlet ? '<div class="m">' + reszlet + '</div>' : '');
+    document.getElementById('ki').appendChild(d);
+  }
+
+  /* Minden teszt tiszta lappal indul: a sor és a holtlevél-tár ürül,
+     a hálózat-utánzat naplója nullázódik. */
+  function tiszta() {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('uq_ob_v1:') === 0 || k.indexOf('uq_obdead_v1:') === 0) {
+        localStorage.removeItem(k);
+      }
+    });
+    HALO.hivasok = [];
+    HALO.valasz = null;
+  }
+
+  function online(igaz) {
+    Object.defineProperty(navigator, 'onLine', { value: igaz, configurable: true });
+  }
+
+  var SYNC_VALASZ = {
+    session_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    accepted: 1, duplicates: 0,
+    state: { points: 42, tasks_done: 3, tasks_skipped: 1, status: 'playing' }
+  };
+
+  function sorbaTesz(extra) {
+    return UQAPI.queue(Object.assign({
+      path: '/rpc/sync_batch',
+      method: 'POST',
+      prefer: 'return=representation',
+      tag: 'sync_batch',
+      body: { p_session: { id: SYNC_VALASZ.session_id }, p_events: [], p_device: {} }
+    }, extra || {}));
+  }
+
+  /* egy uq:written esemény elkapása */
+  function varErre(nev, tenne) {
+    return new Promise(function (res) {
+      var kesz = false;
+      function h(ev) { if (!kesz) { kesz = true; document.removeEventListener(nev, h); res(ev.detail); } }
+      document.addEventListener(nev, h);
+      setTimeout(function () { if (!kesz) { kesz = true; document.removeEventListener(nev, h); res(null); } }, 2500);
+      tenne();
+    });
+  }
+
+  var T = [];
+
+  /* ---------- 1. A return=representation TÉNYLEGESEN kimegy ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    HALO.valasz = { status: 200, body: SYNC_VALASZ };
+    sorbaTesz();
+    return UQAPI.flush().then(function () {
+      var h = HALO.hivasok[0];
+      var p = h && h.headers && h.headers.Prefer;
+      jelent('A kérés return=representation-nal megy ki',
+        !!p && p.indexOf('return=representation') > -1,
+        'elküldött Prefer: <code>' + (p || '— nincs —') + '</code>');
+    });
+  });
+
+  /* ---------- 2. A válasz eljut a hallgatóhoz ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    HALO.valasz = { status: 200, body: SYNC_VALASZ };
+    /* Az uq:written MÉG az ürítés közben szól — ha csak arra várnánk, a
+       következő teszt a `flushing` őrbe futna, és üres kézzel térne vissza.
+       Ezért az ürítés befejezését is megvárjuk. */
+    var uritesKesz;
+    return varErre('uq:written', function () { sorbaTesz(); uritesKesz = UQAPI.flush(); })
+      .then(function (d) {
+        var r = d && d.result;
+        jelent('A szerver válasza eljut a hallgatóhoz (uq:written)',
+          !!(d && d.tag === 'sync_batch' && r && r.state && r.state.points === 42),
+          d ? ('tag=' + d.tag + ', pont a szerver szerint=' + (r && r.state && r.state.points)) :
+              'nem érkezett esemény');
+        return uritesKesz;
+      });
+  });
+
+  /* ---------- 3. accepted: 0 nem adatvesztés ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    HALO.valasz = { status: 200, body: Object.assign({}, SYNC_VALASZ, { accepted: 0, duplicates: 1 }) };
+    sorbaTesz();
+    return UQAPI.flush().then(function () {
+      var holt = UQAPI.dead().length, var_ = UQAPI.pending();
+      jelent('Ismételt beküldés (accepted: 0) nem számít adatvesztésnek',
+        holt === 0 && var_ === 0,
+        'holtlevél=' + holt + ', sorban maradt=' + var_);
+    });
+  });
+
+  /* ---------- 4. pending() csak a sajátját számolja ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    sorbaTesz();
+    sorbaTesz();
+    UQAPI.queue({ path: '/rpc/save_favorite', method: 'POST', body: {} });
+    var s = UQAPI.pending('sync_batch'), o = UQAPI.pending();
+    jelent('pending() útvonalra szűr — a szomszéd funkció nem zavar be',
+      s === 2 && o === 3, 'sync_batch=' + s + ', összes=' + o);
+    return Promise.resolve();
+  });
+
+  /* ---------- 5. 5xx: a sorban MARAD ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    HALO.valasz = { status: 503, body: { message: 'szerver pihen' } };
+    sorbaTesz();
+    return UQAPI.flush().then(function () {
+      jelent('Szerverhiba (5xx) után a beküldés a sorban marad',
+        UQAPI.pending() === 1 && UQAPI.dead().length === 0,
+        'sorban=' + UQAPI.pending() + ', holtlevél=' + UQAPI.dead().length);
+    });
+  });
+
+  /* ---------- 6. offline: a sorban MARAD, nem megy hálózatra ---------- */
+  T.push(function () {
+    tiszta(); online(false);
+    sorbaTesz();
+    return UQAPI.flush().then(function () {
+      jelent('Offline a beküldés a sorban marad, és nem indul kérés',
+        UQAPI.pending() === 1 && HALO.hivasok.length === 0,
+        'sorban=' + UQAPI.pending() + ', hálózati kérés=' + HALO.hivasok.length);
+      online(true);
+    });
+  });
+
+  /* ---------- 7. 4xx: holtlevélbe kerül ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    HALO.valasz = { status: 400, body: { message: 'ismeretlen pálya-verzió' } };
+    var qid = sorbaTesz();
+    return UQAPI.flush().then(function () {
+      var h = UQAPI.dead();
+      jelent('Végleges elutasítás (4xx) a holtlevél-tárba kerül, nem vész el némán',
+        UQAPI.pending() === 0 && h.length === 1 && h[0].qid === qid,
+        'sorban=' + UQAPI.pending() + ', holtlevél=' + h.length +
+        ', ok: „' + (h[0] && h[0].error) + '”');
+    });
+  });
+
+  /* ---------- 8. deadClear(qid) egyet töröl ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    HALO.valasz = { status: 400, body: { message: 'hiba' } };
+    var q1 = sorbaTesz();
+    return UQAPI.flush().then(function () {
+      var q2 = sorbaTesz();
+      return UQAPI.flush().then(function () {
+        var elotte = UQAPI.dead().length;
+        UQAPI.deadClear(q1);
+        var utana = UQAPI.dead();
+        jelent('deadClear(qid) célzottan töröl, a többit békén hagyja',
+          elotte === 2 && utana.length === 1 && utana[0].qid === q2,
+          'előtte=' + elotte + ', utána=' + utana.length);
+      });
+    });
+  });
+
+  /* ---------- 9. deadClear() mindent töröl ---------- */
+  T.push(function () {
+    var elotte = UQAPI.dead().length;
+    var n = UQAPI.deadClear();
+    jelent('deadClear() az egész tárat üríti',
+      UQAPI.dead().length === 0 && n === elotte,
+      'törölve=' + n);
+    return Promise.resolve();
+  });
+
+  /* ---------- 10. idegen fiók beküldése nem megy ki ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    HALO.valasz = { status: 200, body: SYNC_VALASZ };
+    sorbaTesz({ uid: '99999999-9999-4999-8999-999999999999' });
+    return UQAPI.flush().then(function () {
+      var h = UQAPI.dead();
+      jelent('Másik fiók beküldése NEM megy ki a mostani tokennel',
+        HALO.hivasok.length === 0 && h.length === 1,
+        'hálózati kérés=' + HALO.hivasok.length + ', holtlevél=' + h.length);
+      UQAPI.deadClear();
+    });
+  });
+
+  /* ---------- 11. a beküldések sorrendje megmarad ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    HALO.valasz = { status: 200, body: SYNC_VALASZ };
+    var a = sorbaTesz({ body: { jel: 'elso' } });
+    var b = sorbaTesz({ body: { jel: 'masodik' } });
+    var c = sorbaTesz({ body: { jel: 'harmadik' } });
+    return UQAPI.flush().then(function () {
+      var jelek = HALO.hivasok.map(function (h) { return h.body && h.body.jel; }).join(',');
+      jelent('A beküldések időrendben mennek ki',
+        jelek === 'elso,masodik,harmadik',
+        'sorrend: ' + jelek + '<br>' +
+        'ISMERT HIÁNYOSSÁG: a sorkulcs ezredmásodperc-pontosságú ' +
+        '(<code>uq_ob_v1:&lt;ms&gt;:&lt;qid&gt;</code>), ezért az ugyanabban az ' +
+        'ezredmásodpercben sorba tett beküldéseknél a rendezés a VÉLETLEN qid-re ' +
+        'esik vissza. A gyakorlatban ártalmatlan, mert a szerver a menet ' +
+        'eseményeit a <code>seq</code> szerint rendezi — de a kulcs melletti ' +
+        'megjegyzés („a sorrendet a kulcsba írt időbélyeg adja”) így nem áll. ' +
+        'Javítás: lapon belüli monoton számláló az időbélyeg mögé.');
+    });
+  });
+
+  /* ---------- 12. uq:synced a helyes számokkal ---------- */
+  T.push(function () {
+    tiszta(); online(true);
+    HALO.valasz = { status: 200, body: SYNC_VALASZ };
+    sorbaTesz(); sorbaTesz();
+    return varErre('uq:synced', function () { UQAPI.flush(); })
+      .then(function (d) {
+        jelent('A sor ürülésekor uq:synced jön a helyes számokkal',
+          !!(d && d.sent === 2 && d.left === 0 && d.failed === 0),
+          d ? ('elküldve=' + d.sent + ', maradt=' + d.left + ', elbukott=' + d.failed) :
+              'nem érkezett esemény');
+      });
+  });
+
+  /* ---- futtatás sorban ---- */
+  kesz.then(function () {
+    return T.reduce(function (p, f) {
+      return p.then(f).catch(function (e) { jelent('KIVÉTEL', false, String(e && e.message || e)); });
+    }, Promise.resolve());
+  }).then(function () {
+    tiszta();
+    var jo = eredmeny.filter(function (r) { return r.ok; }).length;
+    document.getElementById('ossz').textContent =
+      'EREDMÉNY: ' + jo + '/' + eredmeny.length + ' teszt sikeres';
+    document.title = 'PROBA:' + jo + '/' + eredmeny.length;
+  });
+})();
+</script>
