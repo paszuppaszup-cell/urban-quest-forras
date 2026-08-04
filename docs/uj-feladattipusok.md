@@ -70,9 +70,24 @@ mindegyiknél rendelkezésére áll:
 | **Tippek** | `feHints`, `feAddHint` | több tipp, **egyenként saját pontlevonással** |
 | **Kép** | `feMediaGrid`, `feMediaPick` | a feladathoz tartozó kép |
 | **Videó** | `feVideoAdd` | YouTube / Vimeo / feltöltött |
-| **Időkorlát** | `time_limit_s` | feladat szintjén |
+| ~~**Időkorlát**~~ | `time_limit_s` | **NEM működik** — lásd alább |
 | **Csapatlánc** | `feRelay*` | szétváló váltófeladat, szerep + türelmi idő |
 | **Élő előnézet** | `fePhone`, `fePlay` | a valódi lejátszó fut iframe-ben |
+
+### Az időkorlát ma látszat-vezérlő
+
+A szerkesztő elmenti a `time_limit_s` értéket (`admin.js:157`,
+`allomasok.js:587`), de **a lejátszó soha nem olvassa** — sem a `jatszas.js`,
+sem a `uq-play-src.js` nem hivatkozik rá. A készítő tehát beállíthat
+időkorlátot, a játékosnál viszont **nincs futó óra**, és semmi nem történik a
+lejárta után.
+
+Ennek két következménye van a négy új típusra:
+
+- **Nem építhetek rá.** Ahol időzár kell (Kivárás, Roham), ott a saját órámat
+  kell megcsinálni, nem a meglévő mezőre hivatkozni.
+- **Külön javítandó tétel.** Vagy kösd be a lejátszóba, vagy vedd ki a
+  szerkesztőből — a mostani állapot azt ígéri a készítőnek, ami nem történik meg.
 
 A játékos oldalán szintén minden feladatnál ott van:
 
